@@ -213,6 +213,7 @@ paint_matrix=function(mat, title="", subtitle="", plot_min=NA, plot_max=NA, log_
 	if(any(is.na(mat))){
 		plot_col_dendr=F;
 		plot_row_dendr=F;
+		cat("WARNING: Could not add dendrogram because NAs found in matrix.\n");
 	}
 
 	if(plot_col_dendr && plot_row_dendr){
