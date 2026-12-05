@@ -108,7 +108,8 @@ paint_matrix=function(mat, title="", subtitle="", plot_min=NA, plot_max=NA, log_
 	plot_col_dendr=F,
 	plot_row_dendr=F,
 	suppress_grid_lines=F,
-	show_leading_zero=T
+	show_leading_zero=T,
+	suppress_value_labels=F
 ){
 
         num_row=nrow(mat);
@@ -122,7 +123,6 @@ paint_matrix=function(mat, title="", subtitle="", plot_min=NA, plot_max=NA, log_
 	cat("Painting Matrix: ", title, "\n");
         cat("Num Rows: ", num_row, "\n");
         cat("Num Cols: ", num_col, "\n");
-
 
 	if(num_row==0 || num_col==0){
 		plot(0, type="n", xlim=c(-1,1), ylim=c(-1,1), xaxt="n", yaxt="n", bty="n", xlab="", ylab="",
@@ -307,40 +307,42 @@ paint_matrix=function(mat, title="", subtitle="", plot_min=NA, plot_max=NA, log_
 		value.cex=min(1, .95/strheight("X"));
 	}
 
-        for(x in 1:num_col){
-                for(y in 1:num_row){
+	for(x in 1:num_col){
+		for(y in 1:num_row){
 
-                        if(log_col){
-                                col_val=log10(mat[y,x]+.0125);
-                        }else{
-                                col_val=mat[y,x];
-                        }
+			if(log_col){
+				col_val=log10(mat[y,x]+.0125);
+			}else{
+				col_val=mat[y,x];
+			}
 
-                        remap_val=remap(col_val, c(plot_min, plot_max), c(1, num_colors));
-                        col_ix=ceiling(remap_val);
+			remap_val=remap(col_val, c(plot_min, plot_max), c(1, num_colors));
+			col_ix=ceiling(remap_val);
 
-                        rect(x-1, y-1, (x-1)+1, (y-1)+1, border=NA, col=color_arr[col_ix]);
+			rect(x-1, y-1, (x-1)+1, (y-1)+1, border=NA, col=color_arr[col_ix]);
 
-                        if(is.na(mat[y,x]) || mat[y,x]!=0 || label_zeros){
-                                if(counts){
-                                        text_lab=sprintf("%i", mat[y,x]);
-                                }else{
-					text_lab=sprintf(paste("%0.", deci_pts, "f", sep=""), mat[y,x]);
+			if(!suppress_value_labels){
+				if(is.na(mat[y,x]) || mat[y,x]!=0 || label_zeros){
+					if(counts){
+						text_lab=sprintf("%i", mat[y,x]);
+					}else{
+						text_lab=sprintf(paste("%0.", deci_pts, "f", sep=""), mat[y,x]);
 
-					if(!show_leading_zero){
-						if(!is.na(mat[y,x]) && mat[y,x]>-1 && mat[y,x]<1){
-							if(mat[y,x]>0){
-								text_lab=gsub("^0\\.", ".", text_lab);
-							}else{
-								text_lab=gsub("^-0\\.", "-.", text_lab);
+						if(!show_leading_zero){
+							if(!is.na(mat[y,x]) && mat[y,x]>-1 && mat[y,x]<1){
+								if(mat[y,x]>0){
+									text_lab=gsub("^0\\.", ".", text_lab);
+								}else{
+									text_lab=gsub("^-0\\.", "-.", text_lab);
+								}
 							}
 						}
 					}
-                                }
-                                text(x-.5, y-.5, text_lab, srt=atan(num_col/num_row)/pi*180, 
-					cex=value.cex, font=2);
-                        }
-                }
+					text(x-.5, y-.5, text_lab, srt=atan(num_col/num_row)/pi*180, 
+						cex=value.cex, font=2);
+				}
+			}
+		}
         }
 
 	if(!suppress_grid_lines){
